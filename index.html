@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopIQ — India's Own Marketplace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍</text></svg>">
+</head>
+<body>
+
+  <div id="loader"><div class="spinner"></div></div>
+  <div id="toast-container"></div>
+
+  <div id="header-wrap">
+    <header id="header"></header>
+  </div>
+
+  <div id="app"></div>
+
+  <!-- Scripts — order matters -->
+  <script src="js/db.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/header.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/product-detail.js"></script>
+  <script src="js/pages.js"></script>
+  <script src="js/extra-pages.js"></script>
+  <script src="js/admin.js"></script>
+
+  <script>
+    // ── Bootstrap ─────────────────────────────────────────────
+    DB.init();
+    loadCart();
+    renderHeader();
+    updateCompareBar();
+
+    // Patch admin sidebar to include new links
+    const _adminWrapOrig = typeof adminWrap !== 'undefined' ? adminWrap : null;
+    if (typeof adminWrap !== 'undefined') {
+      window.adminWrap = function(content, active) {
+        return `
+          <div class="admin-wrap">
+            <aside class="admin-sidebar">
+              <div class="sidebar-logo">
+                <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900"><span style="color:#fff">shop</span><span style="color:#ffe500">IQ</span></div>
+                <div style="font-size:11px;color:#666;margin-top:2px">Admin Panel</div>
+              </div>
+              ${[['admin','📊','Dashboard'],['admin-products','📦','Products'],['admin-orders','🚚','Orders'],['admin-users','👥','Users'],['admin-coupons','🎟️','Coupons'],['admin-flash','⚡','Flash Sales']].map(([p,e,l])=>`
+                <button class="sidebar-link${active===p?' active':''}" onclick="navigate('${p}')">${e} ${l}</button>`).join('')}
+            </aside>
+            <main class="admin-main">${content}</main>
+          </div>`;
+      };
+    }
+
+    // Start page
+    navigate(getUser() ? 'home' : 'login');
+  </script>
+</body>
+</html>
